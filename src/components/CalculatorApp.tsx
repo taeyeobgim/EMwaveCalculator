@@ -359,19 +359,19 @@ export default function CalculatorApp() {
     <div className="w-full bg-canvas text-ink">
       <main className="mx-auto max-w-[960px] px-4 sm:px-6">
         {/* Hero Block (Center-aligned Markdown README aesthetic, no top menu bar) */}
-        <section className="flex flex-col items-center pt-10 pb-8 text-center sm:pt-14 sm:pb-10">
-          <WaveMark className="mb-4 h-12 w-12 text-ink" />
-          <h1 className="font-display max-w-[680px] text-[28px] font-medium leading-[1.15] text-ink sm:text-[36px] sm:leading-[1.11]">
+        <section className="flex flex-col items-center pt-8 pb-6 text-center sm:pt-14 sm:pb-10">
+          <WaveMark className="mb-3 h-10 w-10 text-ink sm:mb-4 sm:h-12 sm:w-12" />
+          <h1 className="font-display max-w-[680px] text-[24px] font-medium leading-[1.2] text-ink sm:text-[36px] sm:leading-[1.11]">
             Electromagnetic Wave &amp; Photon Energy Calculator
           </h1>
-          <p className="mt-3 max-w-[540px] text-base leading-[1.5] text-body">
+          <p className="mt-2.5 max-w-[540px] text-sm leading-[1.5] text-body sm:mt-3 sm:text-base">
             Convert wavelength, frequency, photon energy, and wavenumber across 1 Hz
             to 10³⁰ Hz with exact CODATA 2022 constants.
           </p>
 
           {/* Signature install-snippet pill */}
-          <div className="mt-6 flex min-h-[48px] w-full max-w-[640px] items-center justify-between gap-3 rounded-full border border-hairline bg-surface-soft px-5 py-2.5">
-            <code className="font-mono-tabular text-left text-sm text-ink sm:text-base">
+          <div className="mt-5 flex min-h-[44px] w-full max-w-[640px] items-center justify-between gap-2 rounded-[20px] border border-hairline bg-surface-soft px-4 py-2 sm:mt-6 sm:min-h-[48px] sm:gap-3 sm:rounded-full sm:px-5 sm:py-2.5">
+            <code className="font-mono-tabular min-w-0 flex-1 break-keep text-left text-xs text-ink sm:text-base">
               {installSnippetText}
             </code>
             <button
@@ -395,9 +395,9 @@ export default function CalculatorApp() {
           aria-label="Interactive Electromagnetic Wave Converter"
           className="scroll-mt-8"
         >
-          <Card className="p-5 sm:p-8">
+          <Card className="p-3.5 sm:p-8">
             {/* Workspace Toolbar: Status Badges + Settings + Copy Share */}
-            <div className="mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-hairline pb-4">
+            <div className="mb-5 flex flex-col items-stretch justify-between gap-3 border-b border-hairline pb-4 sm:mb-6 sm:flex-row sm:flex-wrap sm:items-center">
               <div className="flex flex-wrap items-center gap-2">
                 <Badge variant="soft">
                   <span
@@ -439,9 +439,9 @@ export default function CalculatorApp() {
               </div>
 
               {/* Toolbar Actions: Sig. Figs + Copy Share */}
-              <div className="flex flex-wrap items-center gap-2">
+              <div className="flex flex-wrap items-center justify-between gap-2 sm:justify-end">
                 <div className="flex items-center gap-1.5">
-                  <span className="hidden text-xs font-medium text-body sm:inline">
+                  <span className="text-xs font-medium text-body">
                     Sig. Figs
                   </span>
                   <Select
@@ -478,15 +478,15 @@ export default function CalculatorApp() {
               </div>
             </div>
 
-            {/* 4-Field Bidirectional Converter Grid */}
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            {/* 4-Field Bidirectional Converter Grid (1-column vertical stack on mobile) */}
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4">
               {FIELD_CONFIGS.map((field) => {
                 const err = fieldErrors[field.key];
                 const isActive = activeField === field.key;
                 return (
                   <div
                     key={field.key}
-                    className={`rounded-[12px] border p-4 transition-colors ${
+                    className={`min-w-0 rounded-[12px] border p-3 transition-colors sm:p-4 ${
                       err
                         ? "border-rose-500 bg-rose-50/40 dark:bg-rose-950/20"
                         : isActive
@@ -506,7 +506,7 @@ export default function CalculatorApp() {
                       </label>
                     </div>
 
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-col gap-2 min-[360px]:flex-row min-[360px]:items-center">
                       <Input
                         id={`input-${field.key}`}
                         type="text"
@@ -520,7 +520,7 @@ export default function CalculatorApp() {
                           handleValueChange(field.key, e.target.value)
                         }
                         placeholder="e.g. 532 or 1.24 × 10^3"
-                        className="font-mono-tabular min-w-0 flex-1 text-base font-normal"
+                        className="font-mono-tabular min-w-0 flex-1 text-sm font-normal sm:text-base"
                       />
 
                       <Select
@@ -531,7 +531,7 @@ export default function CalculatorApp() {
                       >
                         <SelectTrigger
                           aria-label={`${field.label} unit`}
-                          className="font-mono-tabular w-[96px] shrink-0 px-3.5 text-sm"
+                          className="font-mono-tabular w-full shrink-0 px-3 text-sm min-[360px]:w-[84px] sm:w-[96px] sm:px-3.5"
                         >
                           <SelectValue
                             placeholder={getUnitLabel(
@@ -636,11 +636,16 @@ export default function CalculatorApp() {
               />
 
               {/* Tick Labels */}
-              <div className="relative mt-1 hidden h-4 text-[11px] text-mute sm:block">
+              <div className="relative mt-1 h-4 text-[10px] text-mute sm:text-[11px]">
                 {SLIDER_TICKS.map((tick) => {
                   const leftPct = (tick.exp / 30) * 100;
                   const translate =
                     tick.exp === 0 ? "0%" : tick.exp === 30 ? "-100%" : "-50%";
+                  const showOnMobile =
+                    tick.exp === 0 ||
+                    tick.exp === 9 ||
+                    tick.exp === 14.75 ||
+                    tick.exp === 30;
                   return (
                     <span
                       key={tick.label}
@@ -648,7 +653,9 @@ export default function CalculatorApp() {
                         left: `${leftPct}%`,
                         transform: `translateX(${translate})`,
                       }}
-                      className="font-mono-tabular absolute top-0 whitespace-nowrap"
+                      className={`font-mono-tabular absolute top-0 whitespace-nowrap ${
+                        showOnMobile ? "block" : "hidden sm:block"
+                      }`}
                     >
                       {tick.label}
                     </span>
@@ -656,12 +663,12 @@ export default function CalculatorApp() {
                 })}
               </div>
 
-              {/* 7 Quick Presets */}
-              <div className="mt-5 flex flex-col gap-2 sm:flex-row sm:items-center">
-                <span className="shrink-0 text-xs font-medium text-body">
+              {/* 7 Quick Presets (Responsive wrap, space-preserving labels) */}
+              <div className="mt-5 flex flex-col gap-2 sm:flex-row sm:items-start">
+                <span className="shrink-0 pt-1 text-xs font-medium text-body">
                   Presets:
                 </span>
-                <div className="flex flex-1 snap-x snap-mandatory gap-2 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0">
+                <div className="flex flex-1 flex-wrap gap-2">
                   {QUICK_PRESETS.map((preset) => {
                     const isSelected = activePresetId === preset.id;
                     return (
@@ -671,7 +678,7 @@ export default function CalculatorApp() {
                         size="sm"
                         variant={isSelected ? "secondary" : "soft"}
                         onClick={() => handlePresetClick(preset)}
-                        className={`shrink-0 snap-start ${
+                        className={`${
                           isSelected
                             ? "border-ink bg-canvas text-ink"
                             : "text-charcoal"
@@ -694,29 +701,29 @@ export default function CalculatorApp() {
         <section
           id="materials"
           aria-label="Material Penetration Guide"
-          className="mt-[88px] scroll-mt-8"
+          className="mt-14 scroll-mt-8 sm:mt-[88px]"
         >
-          <div className="mb-6 flex flex-wrap items-baseline justify-between gap-2">
-            <div>
-              <h2 className="font-display text-[24px] font-semibold leading-[1.33] text-ink">
+          <div className="mb-5 flex flex-wrap items-baseline justify-between gap-2 sm:mb-6">
+            <div className="min-w-0">
+              <h2 className="font-display text-[22px] font-semibold leading-[1.33] text-ink sm:text-[24px]">
                 Material Penetration Guide
               </h2>
-              <p className="mt-1 text-base text-body">
+              <p className="mt-1 text-sm text-body sm:text-base">
                 Four-tier attenuation across six reference building materials.
               </p>
             </div>
-            <p className="font-mono-tabular text-sm text-body">
+            <p className="font-mono-tabular text-xs text-body sm:text-sm">
               At {summaryWavelengthNm} nm · {summaryEnergyEv} eV ({band.name})
             </p>
           </div>
 
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
             {materials.map((mat) => (
-              <Card key={mat.id} className="flex flex-col justify-between p-6">
-                <div>
-                  <div className="flex items-start justify-between gap-2">
-                    <div>
-                      <h3 className="font-display text-[20px] font-medium leading-[1.4] text-ink">
+              <Card key={mat.id} className="flex min-w-0 flex-col justify-between p-4 sm:p-6">
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <h3 className="font-display text-[18px] font-medium leading-[1.4] text-ink sm:text-[20px]">
                         {mat.name}
                       </h3>
                       <p className="text-xs text-body">{mat.subtitle}</p>
@@ -726,19 +733,19 @@ export default function CalculatorApp() {
                     </Badge>
                   </div>
 
-                  <div className="mt-4">
+                  <div className="mt-3.5 sm:mt-4">
                     <Badge variant={mat.status}>
                       <span
-                        className={`h-1.5 w-1.5 rounded-full ${STATUS_DOT[mat.status]}`}
+                        className={`h-1.5 w-1.5 shrink-0 rounded-full ${STATUS_DOT[mat.status]}`}
                       />
                       {mat.label}
                     </Badge>
                   </div>
                 </div>
 
-                <Separator className="my-4" />
+                <Separator className="my-3.5 sm:my-4" />
 
-                <p className="text-sm leading-[1.43] text-charcoal">
+                <p className="break-keep text-sm leading-[1.45] text-charcoal">
                   {mat.rationale}
                 </p>
               </Card>
@@ -749,25 +756,25 @@ export default function CalculatorApp() {
         {/* Automate Your Work / Terminal Mockup Split */}
         <section
           aria-label="Reproducible CODATA 2022 CLI Preview"
-          className="mt-[88px] grid grid-cols-1 items-center gap-8 md:grid-cols-2"
+          className="mt-14 grid grid-cols-1 items-center gap-6 sm:mt-[88px] md:grid-cols-2 md:gap-8"
         >
-          <div>
-            <h2 className="font-display text-[24px] font-semibold leading-[1.33] text-ink">
+          <div className="min-w-0">
+            <h2 className="font-display text-[22px] font-semibold leading-[1.33] text-ink sm:text-[24px]">
               Automate your spectrum work
             </h2>
-            <p className="mt-3 text-base leading-[1.5] text-body">
+            <p className="mt-3 text-sm leading-[1.5] text-body sm:text-base">
               Every calculation runs client-side with 30-digit decimal arithmetic
               anchored to exact 2019 SI constants. Replicate the active state in
               batch scripts or Jupyter notebooks without floating-point drift.
             </p>
             <div className="mt-5">
-              <code className="font-mono-tabular inline-flex items-center rounded-full border border-hairline bg-surface-soft px-4 py-1.5 text-sm text-ink">
+              <code className="font-mono-tabular inline-flex max-w-full flex-wrap items-center rounded-full border border-hairline bg-surface-soft px-4 py-1.5 text-xs text-ink sm:text-sm">
                 emwave --freq {summaryFreqHz} Hz
               </code>
             </div>
           </div>
 
-          <Card className="p-4">
+          <Card className="min-w-0 p-4">
             {/* macOS terminal traffic-light dots */}
             <div className="mb-4 flex items-center gap-1" aria-hidden="true">
               <span className="h-3 w-3 rounded-full bg-[#ff5f56]" />
