@@ -5,9 +5,9 @@ import { cn } from "@/lib/utils";
 const cardVariants = cva("rounded-[12px] border transition-colors", {
   variants: {
     variant: {
-      default: "border-[#e5e5e5] bg-white text-black",
-      soft: "border-[#e5e5e5] bg-[#fafafa] text-black",
-      dark: "border-[#171717] bg-[#171717] text-white",
+      default: "border-hairline bg-canvas text-ink",
+      soft: "border-hairline bg-surface-soft text-ink",
+      dark: "border-surface-dark bg-surface-dark text-on-dark",
     },
   },
   defaultVariants: {
@@ -60,7 +60,7 @@ const CardDescription = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <p
     ref={ref}
-    className={cn("text-sm leading-[1.43] text-[#737373]", className)}
+    className={cn("text-sm leading-[1.43] text-body", className)}
     {...props}
   />
 ));

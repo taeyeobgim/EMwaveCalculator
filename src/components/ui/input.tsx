@@ -3,14 +3,14 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const inputVariants = cva(
-  "flex w-full rounded-full transition-colors file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-[#a3a3a3] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[rgba(59,130,246,0.5)] disabled:cursor-not-allowed disabled:bg-[#fafafa] disabled:text-[#a3a3a3]",
+  "flex w-full rounded-full transition-colors file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-mute focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[rgba(59,130,246,0.5)] disabled:cursor-not-allowed disabled:bg-surface-soft disabled:text-mute",
   {
     variants: {
       variant: {
         default:
-          "h-10 border border-[#e5e5e5] bg-white px-4 py-2 text-base text-black focus-visible:border-black",
+          "h-10 border border-hairline bg-canvas px-4 py-2 text-base text-ink focus-visible:border-ink",
         search:
-          "h-9 border border-transparent bg-[#fafafa] px-4 py-2 text-sm text-black focus-visible:border-[#e5e5e5] focus-visible:bg-white",
+          "h-9 border border-transparent bg-surface-soft px-4 py-2 text-sm text-ink focus-visible:border-hairline focus-visible:bg-canvas",
       },
     },
     defaultVariants: {

@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import Decimal from "decimal.js";
-import { Check, Copy, Menu, Search, X } from "lucide-react";
+import { Check, Copy } from "lucide-react";
 import {
   ENERGY_UNITS,
   FREQUENCY_UNITS,
@@ -157,8 +157,6 @@ export default function CalculatorApp() {
   );
   const [copiedShare, setCopiedShare] = useState(false);
   const [copiedSnippet, setCopiedSnippet] = useState(false);
-  const [searchQuery, setSearchQuery] = useState("");
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   // Restore state from URL query params (?preset=... or ?f=...)
   useEffect(() => {
@@ -211,12 +209,6 @@ export default function CalculatorApp() {
     () => formatPhysicsValue(freqHz, sigFigs),
     [freqHz, sigFigs]
   );
-
-  const searchMatches = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
-    if (!q) return [];
-    return QUICK_PRESETS.filter((p) => p.label.toLowerCase().includes(q));
-  }, [searchQuery]);
 
   function handleValueChange(qty: QuantityKey, nextRaw: string) {
     setActiveField(qty);
@@ -325,72 +317,6 @@ export default function CalculatorApp() {
     setRawInputs(computed);
   }
 
-  function handleSearchSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    const q = searchQuery.trim();
-    if (!q) return;
-
-    if (searchMatches.length > 0) {
-      handlePresetClick(searchMatches[0]);
-      setSearchQuery("");
-      setMobileMenuOpen(false);
-      return;
-    }
-
-    const match = q.match(
-      /^([0-9.+\-eE×*^ ]+?)\s*(pm|nm|µm|um|mm|cm|m|km|hz|khz|mhz|ghz|thz|phz|ehz|ev|kev|mev|gev|j)$/i
-    );
-    if (match) {
-      const numPart = match[1].trim();
-      const unitRaw = match[2];
-      const parsed = parseUserInput(numPart);
-      if (parsed.kind === "valid") {
-        let qty: QuantityKey = "wavelength";
-        let unit: AnyUnit = "nm";
-        const uLower = unitRaw.toLowerCase();
-        if (["pm", "nm", "µm", "um", "mm", "cm", "m", "km"].includes(uLower)) {
-          qty = "wavelength";
-          unit = (uLower === "µm" ? "um" : uLower) as AnyUnit;
-        } else if (
-          ["hz", "khz", "mhz", "ghz", "thz", "phz", "ehz"].includes(uLower)
-        ) {
-          qty = "frequency";
-          const map: Record<string, AnyUnit> = {
-            hz: "Hz",
-            khz: "kHz",
-            mhz: "MHz",
-            ghz: "GHz",
-            thz: "THz",
-            phz: "PHz",
-            ehz: "EHz",
-          };
-          unit = map[uLower];
-        } else if (["ev", "kev", "mev", "gev", "j"].includes(uLower)) {
-          qty = "energy";
-          const map: Record<string, AnyUnit> = {
-            ev: "eV",
-            kev: "keV",
-            mev: "MeV",
-            gev: "GeV",
-            j: "J",
-          };
-          unit = map[uLower];
-        }
-        const nextFreq = toFrequencyHz(qty, parsed.value, unit);
-        if (isFrequencyWithinSupportedBounds(nextFreq)) {
-          const nextUnits: UnitsMap = { ...units, [qty]: unit };
-          setUnits(nextUnits);
-          setFreqHz(nextFreq);
-          setRawInputs(buildRawInputs(nextFreq, nextUnits, sigFigs));
-          setActivePresetId(null);
-          setFieldErrors({});
-          setSearchQuery("");
-          setMobileMenuOpen(false);
-        }
-      }
-    }
-  }
-
   async function handleCopyShare() {
     if (typeof window === "undefined") return;
     const url = new URL(window.location.href);
@@ -430,235 +356,32 @@ export default function CalculatorApp() {
     100;
 
   return (
-    <div className="w-full bg-white text-black">
-      {/* Primary Navigation (Ollama primary-nav: 56px height, flat white) */}
-      <header className="sticky top-0 z-40 border-b border-[#e5e5e5] bg-white">
-        <div className="mx-auto flex h-14 max-w-[1040px] items-center justify-between gap-4 px-4 sm:px-6">
-          {/* Left: Wave mark + concise nav links */}
-          <div className="flex items-center gap-6">
-            <a
-              href="#converter"
-              className="flex items-center gap-2 text-black focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[rgba(59,130,246,0.5)] rounded-full"
-              aria-label="EM Wave Calculator Home"
-            >
-              <WaveMark className="h-7 w-7 text-black" />
-              <span className="font-display text-base font-semibold tracking-tight text-black">
-                emwave
-              </span>
-            </a>
-
-            <nav
-              aria-label="Primary Navigation"
-              className="hidden items-center gap-5 text-sm font-medium text-black md:flex"
-            >
-              <a href="#converter" className="text-black">
-                Converter
-              </a>
-              <a href="#materials" className="text-[#737373]">
-                Materials
-              </a>
-              <a href="#equations" className="text-[#737373]">
-                Equations
-              </a>
-              <a href="#faq" className="text-[#737373]">
-                FAQ
-              </a>
-            </nav>
-          </div>
-
-          {/* Center: search-pill */}
-          <div className="relative hidden max-w-[340px] flex-1 md:block">
-            <form onSubmit={handleSearchSubmit} className="relative">
-              <Search
-                className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#a3a3a3]"
-                aria-hidden="true"
-              />
-              <Input
-                type="search"
-                variant="search"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Jump to 532 nm, 2.4 GHz, or preset"
-                aria-label="Search presets or jump to value"
-                className="pl-9 pr-4"
-              />
-            </form>
-            {searchMatches.length > 0 && (
-              <div className="absolute left-0 right-0 top-11 z-50 rounded-[8px] border border-[#e5e5e5] bg-white p-1">
-                {searchMatches.map((preset) => (
-                  <button
-                    key={preset.id}
-                    type="button"
-                    onClick={() => {
-                      handlePresetClick(preset);
-                      setSearchQuery("");
-                    }}
-                    className="flex w-full items-center justify-between rounded-[6px] px-3 py-1.5 text-left text-sm text-black focus:bg-[#fafafa] focus:outline-none"
-                  >
-                    <span>{preset.label}</span>
-                    <span className="font-mono-tabular text-xs text-[#737373]">
-                      {preset.value} {preset.unit}
-                    </span>
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
-
-          {/* Right: Sig Figs + single black primary CTA + mobile drawer toggle */}
-          <div className="flex items-center gap-2">
-            <div className="hidden items-center gap-1.5 sm:flex">
-              <span className="text-xs font-medium text-[#737373]">
-                Sig. Figs
-              </span>
-              <Select
-                value={String(sigFigs)}
-                onValueChange={(v) =>
-                  handleSigFigsChange(Number(v) as SigFigOption)
-                }
-              >
-                <SelectTrigger
-                  aria-label="Significant Figures"
-                  className="h-9 w-[68px] px-3 text-xs"
-                >
-                  <SelectValue placeholder={String(sigFigs)} />
-                </SelectTrigger>
-                <SelectContent>
-                  {SIG_FIG_OPTIONS.map((opt) => (
-                    <SelectItem key={opt} value={String(opt)}>
-                      {opt}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-
-            <Button
-              type="button"
-              variant="default"
-              size="default"
-              onClick={handleCopyShare}
-              aria-label="Copy shareable link"
-            >
-              {copiedShare ? "Copied" : "Copy Share"}
-            </Button>
-
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon"
-              className="md:hidden"
-              onClick={() => setMobileMenuOpen((v) => !v)}
-              aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
-              aria-expanded={mobileMenuOpen}
-            >
-              {mobileMenuOpen ? (
-                <X className="h-5 w-5 text-black" />
-              ) : (
-                <Menu className="h-5 w-5 text-black" />
-              )}
-            </Button>
-          </div>
-        </div>
-
-        {/* Mobile Drawer */}
-        {mobileMenuOpen && (
-          <div className="border-t border-[#e5e5e5] bg-white px-4 py-4 md:hidden">
-            <form onSubmit={handleSearchSubmit} className="relative mb-4">
-              <Search
-                className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#a3a3a3]"
-                aria-hidden="true"
-              />
-              <Input
-                type="search"
-                variant="search"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Jump to 532 nm, 2.4 GHz, or preset"
-                className="pl-9 pr-4"
-              />
-            </form>
-            <nav className="flex flex-col gap-3 text-sm font-medium text-black">
-              <a
-                href="#converter"
-                onClick={() => setMobileMenuOpen(false)}
-                className="py-1"
-              >
-                Converter
-              </a>
-              <a
-                href="#materials"
-                onClick={() => setMobileMenuOpen(false)}
-                className="py-1 text-[#737373]"
-              >
-                Materials
-              </a>
-              <a
-                href="#equations"
-                onClick={() => setMobileMenuOpen(false)}
-                className="py-1 text-[#737373]"
-              >
-                Equations
-              </a>
-              <a
-                href="#faq"
-                onClick={() => setMobileMenuOpen(false)}
-                className="py-1 text-[#737373]"
-              >
-                FAQ
-              </a>
-            </nav>
-            <div className="mt-4 flex items-center justify-between border-t border-[#e5e5e5] pt-3">
-              <span className="text-xs font-medium text-[#737373]">
-                Significant Figures
-              </span>
-              <Select
-                value={String(sigFigs)}
-                onValueChange={(v) =>
-                  handleSigFigsChange(Number(v) as SigFigOption)
-                }
-              >
-                <SelectTrigger className="h-9 w-[72px] px-3 text-xs">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {SIG_FIG_OPTIONS.map((opt) => (
-                    <SelectItem key={opt} value={String(opt)}>
-                      {opt}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-          </div>
-        )}
-      </header>
-
+    <div className="w-full bg-canvas text-ink">
       <main className="mx-auto max-w-[960px] px-4 sm:px-6">
-        {/* Hero Block (Center-aligned Markdown README aesthetic) */}
+        {/* Hero Block (Center-aligned Markdown README aesthetic, no top menu bar) */}
         <section className="flex flex-col items-center pt-10 pb-8 text-center sm:pt-14 sm:pb-10">
-          <WaveMark className="mb-4 h-12 w-12 text-black" />
-          <h1 className="font-display max-w-[680px] text-[28px] font-medium leading-[1.15] text-black sm:text-[36px] sm:leading-[1.11]">
+          <WaveMark className="mb-4 h-12 w-12 text-ink" />
+          <h1 className="font-display max-w-[680px] text-[28px] font-medium leading-[1.15] text-ink sm:text-[36px] sm:leading-[1.11]">
             Electromagnetic Wave &amp; Photon Energy Calculator
           </h1>
-          <p className="mt-3 max-w-[540px] text-base leading-[1.5] text-[#737373]">
+          <p className="mt-3 max-w-[540px] text-base leading-[1.5] text-body">
             Convert wavelength, frequency, photon energy, and wavenumber across 1 Hz
             to 10³⁰ Hz with exact CODATA 2022 constants.
           </p>
 
           {/* Signature install-snippet pill */}
-          <div className="mt-6 flex w-full max-w-[640px] items-center justify-between gap-3 rounded-full border border-[#e5e5e5] bg-[#fafafa] px-5 py-2.5 min-h-[48px]">
-            <code className="font-mono-tabular text-left text-sm text-black sm:text-base">
+          <div className="mt-6 flex min-h-[48px] w-full max-w-[640px] items-center justify-between gap-3 rounded-full border border-hairline bg-surface-soft px-5 py-2.5">
+            <code className="font-mono-tabular text-left text-sm text-ink sm:text-base">
               {installSnippetText}
             </code>
             <button
               type="button"
               onClick={handleCopySnippet}
               aria-label="Copy current calculation summary"
-              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[#737373] transition-colors active:text-black focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[rgba(59,130,246,0.5)]"
+              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-body transition-colors active:text-ink focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[rgba(59,130,246,0.5)]"
             >
               {copiedSnippet ? (
-                <Check className="h-4 w-4 text-black" />
+                <Check className="h-4 w-4 text-ink" />
               ) : (
                 <Copy className="h-4 w-4" />
               )}
@@ -670,36 +393,38 @@ export default function CalculatorApp() {
         <section
           id="converter"
           aria-label="Interactive Electromagnetic Wave Converter"
-          className="scroll-mt-20"
+          className="scroll-mt-8"
         >
           <Card className="p-5 sm:p-8">
-            {/* Status Ribbon */}
-            <div className="mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-[#e5e5e5] pb-4">
+            {/* Workspace Toolbar: Status Badges + Settings + Copy Share */}
+            <div className="mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-hairline pb-4">
               <div className="flex flex-wrap items-center gap-2">
                 <Badge variant="soft">
                   <span
                     className="h-2 w-2 rounded-full"
                     style={{ backgroundColor: band.accentColor }}
                   />
-                  <span className="text-[#737373]">Band:</span>
-                  <span className="font-medium text-black">{band.name}</span>
+                  <span className="text-body">Band:</span>
+                  <span className="font-medium text-ink">{band.name}</span>
                 </Badge>
 
                 <Badge variant="outline">
                   <span
-                    className="h-3 w-3 rounded-full border border-[#d4d4d4]"
-                    style={{
-                      backgroundColor: visibleColor.isVisible
-                        ? visibleColor.hex
-                        : "#fafafa",
-                    }}
+                    className={`h-3 w-3 rounded-full border border-hairline-strong ${
+                      !visibleColor.isVisible ? "bg-surface-soft" : ""
+                    }`}
+                    style={
+                      visibleColor.isVisible
+                        ? { backgroundColor: visibleColor.hex }
+                        : undefined
+                    }
                   />
                   {visibleColor.isVisible ? (
-                    <span className="font-mono-tabular text-black">
+                    <span className="font-mono-tabular text-ink">
                       {visibleColor.colorName} ({visibleColor.hex.toUpperCase()})
                     </span>
                   ) : (
-                    <span className="text-[#737373]">
+                    <span className="text-body">
                       Non-visible{" "}
                       <span className="hidden sm:inline">
                         (Invisible to human eye)
@@ -707,11 +432,50 @@ export default function CalculatorApp() {
                     </span>
                   )}
                 </Badge>
+
+                <span className="font-mono-tabular hidden text-xs text-mute lg:inline">
+                  hc/e ≈ {HC_EV_NM.toFixed(2)} eV·nm
+                </span>
               </div>
 
-              <span className="font-mono-tabular text-xs text-[#a3a3a3]">
-                hc/e ≈ {HC_EV_NM.toFixed(2)} eV·nm
-              </span>
+              {/* Toolbar Actions: Sig. Figs + Copy Share */}
+              <div className="flex flex-wrap items-center gap-2">
+                <div className="flex items-center gap-1.5">
+                  <span className="hidden text-xs font-medium text-body sm:inline">
+                    Sig. Figs
+                  </span>
+                  <Select
+                    value={String(sigFigs)}
+                    onValueChange={(v) =>
+                      handleSigFigsChange(Number(v) as SigFigOption)
+                    }
+                  >
+                    <SelectTrigger
+                      aria-label="Significant Figures"
+                      className="h-9 w-[66px] px-3 text-xs"
+                    >
+                      <SelectValue placeholder={String(sigFigs)} />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {SIG_FIG_OPTIONS.map((opt) => (
+                        <SelectItem key={opt} value={String(opt)}>
+                          {opt}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <Button
+                  type="button"
+                  variant="default"
+                  size="default"
+                  onClick={handleCopyShare}
+                  aria-label="Copy shareable link"
+                >
+                  {copiedShare ? "Copied" : "Copy Share"}
+                </Button>
+              </div>
             </div>
 
             {/* 4-Field Bidirectional Converter Grid */}
@@ -724,19 +488,19 @@ export default function CalculatorApp() {
                     key={field.key}
                     className={`rounded-[12px] border p-4 transition-colors ${
                       err
-                        ? "border-rose-500 bg-rose-50/40"
+                        ? "border-rose-500 bg-rose-50/40 dark:bg-rose-950/20"
                         : isActive
-                          ? "border-black bg-white"
-                          : "border-[#e5e5e5] bg-white"
+                          ? "border-ink bg-canvas"
+                          : "border-hairline bg-canvas"
                     }`}
                   >
                     <div className="mb-2 flex items-center justify-between">
                       <label
                         htmlFor={`input-${field.key}`}
-                        className="text-sm font-medium text-black"
+                        className="text-sm font-medium text-ink"
                       >
                         {field.label}{" "}
-                        <span className="font-mono-tabular font-normal text-[#737373]">
+                        <span className="font-mono-tabular font-normal text-body">
                           ({field.symbol})
                         </span>
                       </label>
@@ -787,7 +551,10 @@ export default function CalculatorApp() {
                     </div>
 
                     {err && (
-                      <p role="alert" className="mt-2 text-xs text-rose-600">
+                      <p
+                        role="alert"
+                        className="mt-2 text-xs text-rose-600 dark:text-rose-400"
+                      >
                         {err}
                       </p>
                     )}
@@ -797,13 +564,13 @@ export default function CalculatorApp() {
             </div>
 
             {/* Log-Scale Spectrum Slider */}
-            <div className="mt-6 border-t border-[#e5e5e5] pt-6">
+            <div className="mt-6 border-t border-hairline pt-6">
               <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-sm font-medium text-black">
+                  <span className="text-sm font-medium text-ink">
                     Log-Scale Spectrum Slider
                   </span>
-                  <span className="font-mono-tabular text-xs text-[#737373]">
+                  <span className="font-mono-tabular text-xs text-body">
                     (10⁰ – 10³⁰ Hz · log₁₀f = {sliderState.sliderValue.toFixed(2)})
                   </span>
                 </div>
@@ -820,7 +587,7 @@ export default function CalculatorApp() {
               </div>
 
               {/* 9-Band Proportional Spectrum Bar */}
-              <div className="relative mb-3 h-6 w-full overflow-hidden rounded-[8px] border border-[#e5e5e5] bg-[#fafafa]">
+              <div className="relative mb-3 h-6 w-full overflow-hidden rounded-[8px] border border-hairline bg-surface-soft">
                 <div className="flex h-full w-full">
                   {EM_BANDS.map((b) => {
                     const widthPct = ((b.logEnd - b.logStart) / 30) * 100;
@@ -837,7 +604,7 @@ export default function CalculatorApp() {
                             : b.accentColor,
                           opacity: isCurrent ? 0.92 : 0.25,
                         }}
-                        className="relative flex h-full items-center justify-center border-r border-white/80 transition-opacity last:border-r-0"
+                        className="relative flex h-full items-center justify-center border-r border-canvas/80 transition-opacity last:border-r-0"
                       >
                         {widthPct >= 6 && (
                           <span className="truncate px-1 text-[10px] font-medium text-white">
@@ -852,7 +619,7 @@ export default function CalculatorApp() {
                 {/* Vertical Marker Needle */}
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute top-0 bottom-0 w-0.5 bg-black"
+                  className="pointer-events-none absolute top-0 bottom-0 w-0.5 bg-ink"
                   style={{ left: `calc(${sliderPercent}% - 1px)` }}
                 />
               </div>
@@ -865,11 +632,11 @@ export default function CalculatorApp() {
                 step={0.001}
                 value={[sliderState.sliderValue]}
                 onValueChange={([val]) => handleSliderChange(val)}
-                rangeColor={visibleColor.isVisible ? visibleColor.hex : "#000000"}
+                rangeColor={visibleColor.isVisible ? visibleColor.hex : undefined}
               />
 
               {/* Tick Labels */}
-              <div className="relative mt-1 hidden h-4 text-[11px] text-[#a3a3a3] sm:block">
+              <div className="relative mt-1 hidden h-4 text-[11px] text-mute sm:block">
                 {SLIDER_TICKS.map((tick) => {
                   const leftPct = (tick.exp / 30) * 100;
                   const translate =
@@ -889,9 +656,9 @@ export default function CalculatorApp() {
                 })}
               </div>
 
-              {/* 7 Quick Presets (Pill geometry, single-color black outline when active) */}
+              {/* 7 Quick Presets */}
               <div className="mt-5 flex flex-col gap-2 sm:flex-row sm:items-center">
-                <span className="shrink-0 text-xs font-medium text-[#737373]">
+                <span className="shrink-0 text-xs font-medium text-body">
                   Presets:
                 </span>
                 <div className="flex flex-1 snap-x snap-mandatory gap-2 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0">
@@ -906,12 +673,12 @@ export default function CalculatorApp() {
                         onClick={() => handlePresetClick(preset)}
                         className={`shrink-0 snap-start ${
                           isSelected
-                            ? "border-black bg-white text-black"
-                            : "text-[#525252]"
+                            ? "border-ink bg-canvas text-ink"
+                            : "text-charcoal"
                         }`}
                       >
                         {isSelected && (
-                          <span className="h-1.5 w-1.5 rounded-full bg-black" />
+                          <span className="h-1.5 w-1.5 rounded-full bg-ink" />
                         )}
                         {preset.label}
                       </Button>
@@ -927,18 +694,18 @@ export default function CalculatorApp() {
         <section
           id="materials"
           aria-label="Material Penetration Guide"
-          className="mt-[88px] scroll-mt-20"
+          className="mt-[88px] scroll-mt-8"
         >
           <div className="mb-6 flex flex-wrap items-baseline justify-between gap-2">
             <div>
-              <h2 className="font-display text-[24px] font-semibold leading-[1.33] text-black">
+              <h2 className="font-display text-[24px] font-semibold leading-[1.33] text-ink">
                 Material Penetration Guide
               </h2>
-              <p className="mt-1 text-base text-[#737373]">
+              <p className="mt-1 text-base text-body">
                 Four-tier attenuation across six reference building materials.
               </p>
             </div>
-            <p className="font-mono-tabular text-sm text-[#737373]">
+            <p className="font-mono-tabular text-sm text-body">
               At {summaryWavelengthNm} nm · {summaryEnergyEv} eV ({band.name})
             </p>
           </div>
@@ -949,10 +716,10 @@ export default function CalculatorApp() {
                 <div>
                   <div className="flex items-start justify-between gap-2">
                     <div>
-                      <h3 className="font-display text-[20px] font-medium leading-[1.4] text-black">
+                      <h3 className="font-display text-[20px] font-medium leading-[1.4] text-ink">
                         {mat.name}
                       </h3>
-                      <p className="text-xs text-[#737373]">{mat.subtitle}</p>
+                      <p className="text-xs text-body">{mat.subtitle}</p>
                     </div>
                     <Badge variant="soft" className="font-mono-tabular shrink-0">
                       Ref: {mat.referenceThickness}
@@ -971,7 +738,7 @@ export default function CalculatorApp() {
 
                 <Separator className="my-4" />
 
-                <p className="text-sm leading-[1.43] text-[#525252]">
+                <p className="text-sm leading-[1.43] text-charcoal">
                   {mat.rationale}
                 </p>
               </Card>
@@ -979,22 +746,22 @@ export default function CalculatorApp() {
           </div>
         </section>
 
-        {/* Automate Your Work / Terminal Mockup Split (Ollama terminal-card) */}
+        {/* Automate Your Work / Terminal Mockup Split */}
         <section
           aria-label="Reproducible CODATA 2022 CLI Preview"
           className="mt-[88px] grid grid-cols-1 items-center gap-8 md:grid-cols-2"
         >
           <div>
-            <h2 className="font-display text-[24px] font-semibold leading-[1.33] text-black">
+            <h2 className="font-display text-[24px] font-semibold leading-[1.33] text-ink">
               Automate your spectrum work
             </h2>
-            <p className="mt-3 text-base leading-[1.5] text-[#737373]">
+            <p className="mt-3 text-base leading-[1.5] text-body">
               Every calculation runs client-side with 30-digit decimal arithmetic
               anchored to exact 2019 SI constants. Replicate the active state in
               batch scripts or Jupyter notebooks without floating-point drift.
             </p>
             <div className="mt-5">
-              <code className="font-mono-tabular inline-flex items-center rounded-full bg-[#fafafa] px-4 py-1.5 text-sm text-black border border-[#e5e5e5]">
+              <code className="font-mono-tabular inline-flex items-center rounded-full border border-hairline bg-surface-soft px-4 py-1.5 text-sm text-ink">
                 emwave --freq {summaryFreqHz} Hz
               </code>
             </div>
@@ -1010,30 +777,30 @@ export default function CalculatorApp() {
 
             <pre className="font-mono-tabular overflow-x-auto text-sm leading-[1.6]">
               <code>
-                <span className="text-[#a3a3a3]">
+                <span className="text-mute">
                   # Exact CODATA 2022 state snapshot
                 </span>
                 {"\n"}
-                <span className="text-black">
+                <span className="text-ink">
                   $ emwave convert --wavelength {rawInputs.wavelength}{" "}
                   {getUnitLabel("wavelength", units.wavelength)}
                 </span>
                 {"\n"}
-                <span className="text-[#737373]">
+                <span className="text-body">
                   band        {band.name}
                 </span>
                 {"\n"}
-                <span className="text-[#737373]">
+                <span className="text-body">
                   frequency   {rawInputs.frequency}{" "}
                   {getUnitLabel("frequency", units.frequency)}
                 </span>
                 {"\n"}
-                <span className="text-[#737373]">
+                <span className="text-body">
                   energy      {rawInputs.energy}{" "}
                   {getUnitLabel("energy", units.energy)}
                 </span>
                 {"\n"}
-                <span className="text-[#737373]">
+                <span className="text-body">
                   wavenumber  {rawInputs.wavenumber}{" "}
                   {getUnitLabel("wavenumber", units.wavenumber)}
                 </span>

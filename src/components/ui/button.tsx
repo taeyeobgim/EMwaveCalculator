@@ -4,15 +4,16 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full text-sm font-medium leading-none transition-colors focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[rgba(59,130,246,0.5)] disabled:pointer-events-none disabled:bg-[#fafafa] disabled:text-[#a3a3a3]",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full text-sm font-medium leading-none transition-colors focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[rgba(59,130,246,0.5)] disabled:pointer-events-none disabled:bg-surface-soft disabled:text-mute",
   {
     variants: {
       variant: {
-        default: "bg-black text-white active:bg-[#090909]",
-        secondary: "border border-[#d4d4d4] bg-white text-black active:bg-[#fafafa]",
-        onDark: "bg-white text-black active:bg-neutral-200",
-        soft: "border border-[#e5e5e5] bg-[#fafafa] text-black active:bg-[#e5e5e5]/40",
-        ghost: "bg-transparent text-[#737373] active:text-black",
+        default: "bg-primary text-primary-foreground active:bg-ink-deep",
+        secondary:
+          "border border-hairline-strong bg-canvas text-ink active:bg-surface-soft",
+        onDark: "bg-on-dark text-surface-dark active:opacity-90",
+        soft: "border border-hairline bg-surface-soft text-ink active:opacity-80",
+        ghost: "bg-transparent text-body active:text-ink",
       },
       size: {
         default: "h-9 px-5 py-2",

@@ -22,6 +22,23 @@ const canonicalUrl = `${siteOrigin}${canonicalPath}`;
     <meta name="description" content={description} />
     <link rel="canonical" href={canonicalUrl} />
 
+    <!-- Prevent theme flash on initial load -->
+    <script is:inline>
+      (function () {
+        try {
+          var saved = localStorage.getItem('emwave-theme');
+          var isDark =
+            saved === 'dark' ||
+            (saved === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+          if (isDark) {
+            document.documentElement.classList.add('dark');
+          } else {
+            document.documentElement.classList.remove('dark');
+          }
+        } catch (e) {}
+      })();
+    </script>
+
     <!-- OpenGraph -->
     <meta property="og:type" content="website" />
     <meta property="og:title" content={title} />
@@ -38,7 +55,7 @@ const canonicalUrl = `${siteOrigin}${canonicalPath}`;
       <script type="application/ld+json" set:html={JSON.stringify(schema)} />
     ))}
   </head>
-  <body class="min-h-screen bg-white text-black antialiased selection:bg-neutral-200 selection:text-black">
+  <body class="min-h-screen bg-canvas text-ink antialiased selection:bg-neutral-200 selection:text-black dark:selection:bg-neutral-800 dark:selection:text-white">
     <slot />
   </body>
 </html>

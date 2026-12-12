@@ -1,7 +1,9 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
-  /* Ollama-inspired Design System Tokens */
+  /* Ollama-inspired Design System Tokens (Light / Paper-White Default) */
   --canvas: #ffffff;
   --surface-soft: #fafafa;
   --surface-dark: #171717;
@@ -42,7 +44,56 @@
   --radius: 0.75rem;
 }
 
+.dark {
+  /* Inverted Minimalist Monochrome Dark Mode */
+  --canvas: #0a0a0a;
+  --surface-soft: #171717;
+  --surface-dark: #ffffff;
+  --hairline: #262626;
+  --hairline-strong: #404040;
+  --ink: #ffffff;
+  --ink-deep: #e5e5e5;
+  --charcoal: #d4d4d4;
+  --body: #a3a3a3;
+  --mute: #737373;
+  --on-dark: #000000;
+  --on-dark-mute: rgba(0, 0, 0, 0.7);
+
+  /* shadcn/ui semantic variable mappings (Dark) */
+  --background: #0a0a0a;
+  --foreground: #ffffff;
+  --card: #0a0a0a;
+  --card-foreground: #ffffff;
+  --popover: #141414;
+  --popover-foreground: #ffffff;
+  --primary: #ffffff;
+  --primary-foreground: #000000;
+  --secondary: #171717;
+  --secondary-foreground: #ffffff;
+  --muted: #171717;
+  --muted-foreground: #a3a3a3;
+  --accent: #171717;
+  --accent-foreground: #ffffff;
+  --destructive: #ef4444;
+  --destructive-foreground: #ffffff;
+  --border: #262626;
+  --input: #262626;
+}
+
 @theme inline {
+  --color-canvas: var(--canvas);
+  --color-surface-soft: var(--surface-soft);
+  --color-surface-dark: var(--surface-dark);
+  --color-hairline: var(--hairline);
+  --color-hairline-strong: var(--hairline-strong);
+  --color-ink: var(--ink);
+  --color-ink-deep: var(--ink-deep);
+  --color-charcoal: var(--charcoal);
+  --color-body: var(--body);
+  --color-mute: var(--mute);
+  --color-on-dark: var(--on-dark);
+  --color-on-dark-mute: var(--on-dark-mute);
+
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -74,6 +125,10 @@
     scroll-behavior: smooth;
     background-color: var(--canvas);
     color: var(--ink);
+  }
+
+  html.dark {
+    color-scheme: dark;
   }
 
   body {

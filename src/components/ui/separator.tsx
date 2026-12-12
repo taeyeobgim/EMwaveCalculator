@@ -12,7 +12,7 @@ const Separator = React.forwardRef<HTMLDivElement, SeparatorProps>(
       role="separator"
       className={cn(
         "h-px w-full shrink-0",
-        strong ? "bg-[#d4d4d4]" : "bg-[#e5e5e5]",
+        strong ? "bg-hairline-strong" : "bg-hairline",
         className
       )}
       {...props}

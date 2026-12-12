@@ -19,15 +19,18 @@ const Slider = React.forwardRef<
     )}
     {...props}
   >
-    <SliderPrimitive.Track className="relative h-2.5 w-full grow overflow-hidden rounded-full border border-[#e5e5e5] bg-[#fafafa]">
+    <SliderPrimitive.Track className="relative h-2.5 w-full grow overflow-hidden rounded-full border border-hairline bg-surface-soft">
       <SliderPrimitive.Range
-        className="absolute h-full rounded-full"
-        style={{ backgroundColor: rangeColor ?? "#000000" }}
+        className={cn(
+          "absolute h-full rounded-full",
+          !rangeColor && "bg-primary"
+        )}
+        style={rangeColor ? { backgroundColor: rangeColor } : undefined}
       />
     </SliderPrimitive.Track>
     <SliderPrimitive.Thumb
       aria-label={props["aria-label"] ?? "Slider thumb"}
-      className="block h-6 w-6 cursor-grab rounded-full border-2 border-black bg-white transition-transform active:cursor-grabbing active:scale-105 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[rgba(59,130,246,0.5)] disabled:pointer-events-none disabled:opacity-50"
+      className="block h-6 w-6 cursor-grab rounded-full border-2 border-ink bg-canvas transition-transform active:cursor-grabbing active:scale-105 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[rgba(59,130,246,0.5)] disabled:pointer-events-none disabled:opacity-50"
     />
   </SliderPrimitive.Root>
 ));
