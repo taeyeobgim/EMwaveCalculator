@@ -5,7 +5,11 @@
     "jsxImportSource": "react",
     "strict": true,
     "resolveJsonModule": true,
-    "skipLibCheck": true
+    "skipLibCheck": true,
+    "baseUrl": ".",
+    "paths": {
+      "@/*": ["./src/*"]
+    }
   },
   "include": [".astro/types.d.ts", "src/**/*"],
   "exclude": ["dist"]
