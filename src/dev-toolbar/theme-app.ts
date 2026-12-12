@@ -1,24 +1,11 @@
 import { defineToolbarApp } from 'astro/toolbar';
+import {
+  isDarkModeEnabled,
+  setDarkModeEnabled,
+  subscribeThemeChange,
+} from '../lib/theme';
 
-const THEME_STORAGE_KEY = 'emwave-theme';
-const THEME_EVENT = 'emwave-theme-change';
 const INJECTED_ATTR = 'data-emwave-dark-mode-row';
-
-function isDarkModeEnabled(): boolean {
-  return document.documentElement.classList.contains('dark');
-}
-
-function setDarkModeEnabled(isDark: boolean): void {
-  document.documentElement.classList.toggle('dark', isDark);
-  try {
-    window.localStorage.setItem(THEME_STORAGE_KEY, isDark ? 'dark' : 'light');
-  } catch {
-    // Ignore storage errors in restricted environments
-  }
-  window.dispatchEvent(
-    new CustomEvent(THEME_EVENT, { detail: { isDark } })
-  );
-}
 
 function createDarkModeToggle(): HTMLElement & { input: HTMLInputElement } {
   const toggle = document.createElement('astro-dev-toolbar-toggle') as HTMLElement & {
@@ -31,11 +18,8 @@ function createDarkModeToggle(): HTMLElement & { input: HTMLInputElement } {
     setDarkModeEnabled(toggle.input.checked);
   });
 
-  window.addEventListener(THEME_EVENT, (evt) => {
-    const custom = evt as CustomEvent<{ isDark?: boolean }>;
-    if (typeof custom.detail?.isDark === 'boolean') {
-      toggle.input.checked = custom.detail.isDark;
-    }
+  subscribeThemeChange((isDark) => {
+    toggle.input.checked = isDark;
   });
 
   return toggle;
