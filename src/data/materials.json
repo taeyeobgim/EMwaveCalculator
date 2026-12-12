@@ -1,0 +1,291 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "version": "1.0.0",
+  "materials": [
+    {
+      "id": "water",
+      "name": "Water",
+      "subtitle": "Fresh / Tap Water",
+      "referenceThickness": "10 cm",
+      "materialNote": "Pure or tap liquid water column at room temperature",
+      "rules": [
+        {
+          "minHz": 1,
+          "maxHz": 100000000,
+          "status": "transparent",
+          "label": "Transparent / High Penetration",
+          "rationale": "Low-frequency radio waves penetrate 10 cm of fresh water with minimal ionic conductivity loss."
+        },
+        {
+          "minHz": 100000000,
+          "maxHz": 1000000000,
+          "status": "partial",
+          "label": "Partial / Attenuated",
+          "rationale": "VHF/UHF waves undergo rising dielectric and ionic loss across 10 cm of tap water."
+        },
+        {
+          "minHz": 1000000000,
+          "maxHz": 399723277333333.3,
+          "status": "blocked",
+          "label": "Blocked / Absorbed",
+          "rationale": "H2O dipolar relaxation (>1 GHz), H-bond librations (THz), and O-H vibrations (IR) strongly absorb energy."
+        },
+        {
+          "minHz": 399723277333333.3,
+          "maxHz": 788927521052631.6,
+          "status": "transparent",
+          "label": "Transparent / High Penetration",
+          "rationale": "Water's ~6.5 eV electronic bandgap creates a narrow optical transparency window across visible light."
+        },
+        {
+          "minHz": 788927521052631.6,
+          "maxHz": 1577855040000000,
+          "status": "partial",
+          "label": "Partial / Attenuated",
+          "rationale": "UVA and UVB (380–190 nm) partially penetrate clean water with moderate scattering and tail absorption."
+        },
+        {
+          "minHz": 1577855040000000,
+          "maxHz": 3626983800000000000,
+          "status": "blocked",
+          "label": "Blocked / Absorbed",
+          "rationale": "VUV/EUV (<190 nm) and soft X-rays (<15 keV) are rapidly extinguished by photoionization and photoelectric absorption."
+        },
+        {
+          "minHz": 3626983800000000000,
+          "maxHz": 1e31,
+          "status": "partial",
+          "label": "Partial / Attenuated",
+          "rationale": "Hard X-rays, gamma rays (HVL ~7–10 cm at 511 keV), and UHE photons partially attenuate via Compton scattering and showers."
+        }
+      ]
+    },
+    {
+      "id": "wood",
+      "name": "Wood",
+      "subtitle": "Dry Structural Lumber",
+      "referenceThickness": "20 cm",
+      "materialNote": "Seasoned timber with ~8–15% equilibrium moisture content",
+      "rules": [
+        {
+          "minHz": 1,
+          "maxHz": 300000000,
+          "status": "transparent",
+          "label": "Transparent / High Penetration",
+          "rationale": "Dry wood acts as a low-loss, non-magnetic dielectric allowing RF waves to pass freely."
+        },
+        {
+          "minHz": 300000000,
+          "maxHz": 15000000000,
+          "status": "partial",
+          "label": "Partial / Attenuated",
+          "rationale": "Residual 8–15% bound moisture induces 8–20 dB dielectric attenuation across a 20 cm timber wall."
+        },
+        {
+          "minHz": 15000000000,
+          "maxHz": 7253967600000000000,
+          "status": "blocked",
+          "label": "Blocked / Absorbed",
+          "rationale": "Cellular Mie scattering, lignin/C-H absorption, and photoelectric capture block mmWave, IR, optical, UV, and <30 keV X-rays."
+        },
+        {
+          "minHz": 7253967600000000000,
+          "maxHz": 483597850000000000000,
+          "status": "partial",
+          "label": "Partial / Attenuated",
+          "rationale": "Low-Z carbon/oxygen composition lets hard X-rays (>30 keV) and sub-2 MeV gamma rays partially penetrate 20 cm."
+        },
+        {
+          "minHz": 483597850000000000000,
+          "maxHz": 1e31,
+          "status": "transparent",
+          "label": "Transparent / High Penetration",
+          "rationale": "Low bulk density (~0.6 g/cm³, X0 ~67 cm) yields minimal attenuation for >2 MeV and UHE gamma photons."
+        }
+      ]
+    },
+    {
+      "id": "concrete",
+      "name": "Concrete",
+      "subtitle": "Unreinforced Structural",
+      "referenceThickness": "20 cm",
+      "materialNote": "Standard poured concrete (~2.3 g/cm³); rebar mesh further reflects RF",
+      "rules": [
+        {
+          "minHz": 1,
+          "maxHz": 300000000,
+          "status": "transparent",
+          "label": "Transparent / High Penetration",
+          "rationale": "Long-wavelength RF passes through unreinforced concrete (steel rebar grids act as a Faraday shield)."
+        },
+        {
+          "minHz": 300000000,
+          "maxHz": 2400000000,
+          "status": "partial",
+          "label": "Partial / Attenuated",
+          "rationale": "Sub-2.4 GHz microwaves suffer 6–15 dB loss from aggregate scattering and pore moisture across 20 cm."
+        },
+        {
+          "minHz": 2400000000,
+          "maxHz": 145079350000000000000,
+          "status": "blocked",
+          "label": "Blocked / Absorbed",
+          "rationale": "20 cm concrete (~46 g/cm²) blocks Wi-Fi/mmWave, THz, optical, X-rays, and <600 keV gamma (~5.7 HVLs at 511 keV)."
+        },
+        {
+          "minHz": 145079350000000000000,
+          "maxHz": 1e31,
+          "status": "partial",
+          "label": "Partial / Attenuated",
+          "rationale": "High-energy gamma (>600 keV) and UHE photons (X0 ~11.5 cm) partially penetrate via Compton scattering and showers."
+        }
+      ]
+    },
+    {
+      "id": "stone-brick",
+      "name": "Stone / Brick",
+      "subtitle": "Clay Brick / Granite",
+      "referenceThickness": "20 cm",
+      "materialNote": "Standard masonry wall (~1.9–2.6 g/cm³)",
+      "rules": [
+        {
+          "minHz": 1,
+          "maxHz": 300000000,
+          "status": "transparent",
+          "label": "Transparent / High Penetration",
+          "rationale": "Dry mineral dielectrics transmit low-frequency radio waves across 20 cm with negligible loss."
+        },
+        {
+          "minHz": 300000000,
+          "maxHz": 5000000000,
+          "status": "partial",
+          "label": "Partial / Attenuated",
+          "rationale": "Masonry pore moisture and mineral dielectric losses attenuate 0.3–5 GHz signals by ~10–25 dB."
+        },
+        {
+          "minHz": 5000000000,
+          "maxHz": 145079350000000000000,
+          "status": "blocked",
+          "label": "Blocked / Absorbed",
+          "rationale": "Polycrystalline mineral scattering, phonon/electronic absorption, and Ca/Si/Fe capture block >5 GHz up to ~600 keV."
+        },
+        {
+          "minHz": 145079350000000000000,
+          "maxHz": 1e31,
+          "status": "partial",
+          "label": "Partial / Attenuated",
+          "rationale": "MeV+ gamma and cosmic photons undergo partial Compton attenuation and pair-production cascades in 20 cm stone."
+        }
+      ]
+    },
+    {
+      "id": "glass",
+      "name": "Glass",
+      "subtitle": "Soda-Lime Window",
+      "referenceThickness": "5 mm",
+      "materialNote": "Uncoated soda-lime silicate glass (Low-E coatings reflect RF/IR)",
+      "rules": [
+        {
+          "minHz": 1,
+          "maxHz": 300000000000,
+          "status": "transparent",
+          "label": "Transparent / High Penetration",
+          "rationale": "Uncoated amorphous silicate is an insulator that transmits RF and microwave bands (Low-E coatings reflect RF)."
+        },
+        {
+          "minHz": 300000000000,
+          "maxHz": 111034243700000,
+          "status": "blocked",
+          "label": "Blocked / Absorbed",
+          "rationale": "Si-O stretching vibrations and boson peaks strongly absorb THz and Mid/Far-IR (>2.7 µm), trapping thermal radiation."
+        },
+        {
+          "minHz": 111034243700000,
+          "maxHz": 399723277333333.3,
+          "status": "partial",
+          "label": "Partial / Attenuated",
+          "rationale": "Near-IR (0.75–2.7 µm) transmits well through 5 mm glass while longer wavelengths >2.7 µm are sharply absorbed."
+        },
+        {
+          "minHz": 399723277333333.3,
+          "maxHz": 788927521052631.6,
+          "status": "transparent",
+          "label": "Transparent / High Penetration",
+          "rationale": "Wide electronic bandgap (~3.9 eV) prevents interband absorption across the entire visible spectrum."
+        },
+        {
+          "minHz": 788927521052631.6,
+          "maxHz": 967072445000000,
+          "status": "partial",
+          "label": "Partial / Attenuated",
+          "rationale": "UVA (380–310 nm) partially passes through soda-lime glass before the sharp UV absorption cutoff."
+        },
+        {
+          "minHz": 967072445000000,
+          "maxHz": 3626983800000000000,
+          "status": "blocked",
+          "label": "Blocked / Absorbed",
+          "rationale": "UVB/UVC (<310 nm) and soft X-rays (<15 keV) are absorbed by Fe3+ impurities, SiO2 band edge, and photoelectric effect."
+        },
+        {
+          "minHz": 3626983800000000000,
+          "maxHz": 8462962200000000000,
+          "status": "partial",
+          "label": "Partial / Attenuated",
+          "rationale": "Intermediate X-rays (15–35 keV) experience moderate photoelectric attenuation in 5 mm silicate glass."
+        },
+        {
+          "minHz": 8462962200000000000,
+          "maxHz": 1e31,
+          "status": "transparent",
+          "label": "Transparent / High Penetration",
+          "rationale": "Hard X-rays (>35 keV) and gamma rays pass through a thin 5 mm glass sheet with minimal attenuation."
+        }
+      ]
+    },
+    {
+      "id": "metal",
+      "name": "Metal",
+      "subtitle": "Steel / Aluminum Sheet",
+      "referenceThickness": "5 mm",
+      "materialNote": "Solid 5 mm mild steel or aluminum plate",
+      "rules": [
+        {
+          "minHz": 1,
+          "maxHz": 300,
+          "status": "partial",
+          "label": "Partial / Attenuated",
+          "rationale": "Below ~300 Hz, electromagnetic skin depth in non-magnetic aluminum exceeds 5 mm, allowing inductive penetration."
+        },
+        {
+          "minHz": 300,
+          "maxHz": 2997924580000000,
+          "status": "reflected",
+          "label": "Reflected",
+          "rationale": "Below the UV plasma frequency (~10¹⁵–10¹⁶ Hz), free conduction electrons oscillate out of phase and reflect EM waves."
+        },
+        {
+          "minHz": 2997924580000000,
+          "maxHz": 12089946000000000000,
+          "status": "blocked",
+          "label": "Blocked / Absorbed",
+          "rationale": "Above the plasma edge, EUV (<100 nm) and <50 keV X-rays are absorbed via core-shell photoionization in 5 mm metal."
+        },
+        {
+          "minHz": 12089946000000000000,
+          "maxHz": 120899460000000000000,
+          "status": "partial",
+          "label": "Partial / Attenuated",
+          "rationale": "50–500 keV X-rays and low gamma rays partially penetrate 5 mm aluminum/steel depending on atomic number Z."
+        },
+        {
+          "minHz": 120899460000000000000,
+          "maxHz": 1e31,
+          "status": "transparent",
+          "label": "Transparent / High Penetration",
+          "rationale": "Above 500 keV, a 5 mm steel/Al sheet is well below one radiation length (X0 ~1.76–8.9 cm), letting >70% pass."
+        }
+      ]
+    }
+  ]
+}

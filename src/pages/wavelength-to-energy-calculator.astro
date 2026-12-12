@@ -1,0 +1,289 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import CalculatorApp from '../components/CalculatorApp';
+import { EM_BANDS } from '../lib/spectrum';
+
+const pageTitle = 'Wavelength to Energy Calculator — EM Spectrum & Material Penetration';
+const pageDescription =
+  'Convert wavelength, frequency, photon energy (eV, J), and wavenumber across 1 Hz to 10³⁰ Hz. Explore visible colors and EM penetration through 6 building materials.';
+
+const faqs = [
+  {
+    question: 'How do you convert wavelength in nm to photon energy in eV?',
+    answer:
+      'Use the Planck-Einstein relation E = hc / λ. Using exact CODATA 2022 constants (h = 6.62607015×10⁻³⁴ J·s, c = 299,792,458 m/s, e = 1.602176634×10⁻¹⁹ C), the product hc/e equals 1239.841984 eV·nm. Simply divide 1239.842 by the wavelength in nanometers (e.g., 532 nm → 2.3305 eV).',
+  },
+  {
+    question: 'Why does soda-lime glass block UV and mid-infrared light but transmit visible light?',
+    answer:
+      'Standard soda-lime silicate glass has an electronic bandgap around 3.9 eV (plus Fe³⁺ impurity absorption below ~310 nm), which prevents visible photons (1.65–3.26 eV) from exciting interband transitions while absorbing UVB/UVC. On the long-wavelength side, Si–O bond stretching vibrations absorb strongly beyond ~2.7 µm, trapping thermal mid-infrared radiation.',
+  },
+  {
+    question: 'Why do 2.4 GHz microwaves heat water while visible light passes through?',
+    answer:
+      'Water molecules are polar and undergo dipolar relaxation at gigahertz frequencies, efficiently converting 2.45 GHz microwave energy into molecular rotation and heat (penetration depth ~1–2 cm). In contrast, visible photons lack matching vibrational resonances and fall below water’s ~6.5 eV electronic absorption edge, creating an optical transparency window.',
+  },
+  {
+    question: 'How accurate are the material penetration estimates in this guide?',
+    answer:
+      'The four-tier ratings (Transparent, Partial, Blocked, Reflected) reflect standard physical attenuation regimes at the stated reference thicknesses (Water 10 cm; Wood, Concrete, Stone/Brick 20 cm; Glass, Metal 5 mm). Actual transmission varies with moisture content, steel rebar reinforcement, Low-E metallic glass coatings, alloy composition, and exact thickness via the Beer-Lambert law.',
+  },
+];
+
+const jsonLdSchemas = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: 'Electromagnetic Wave & Photon Energy Calculator',
+    url: 'https://emwavecalc.example.com/wavelength-to-energy-calculator',
+    applicationCategory: 'EducationalApplication',
+    operatingSystem: 'Any (Browser Client-Side)',
+    offers: {
+      '@type': 'Offer',
+      price: '0',
+      priceCurrency: 'USD',
+    },
+    description: pageDescription,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((item) => ({
+      '@type': 'Question',
+      name: item.question,
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: item.answer,
+      },
+    })),
+  },
+];
+---
+
+<BaseLayout
+  title={pageTitle}
+  description={pageDescription}
+  canonicalPath="/wavelength-to-energy-calculator"
+  jsonLd={jsonLdSchemas}
+>
+  <!-- Interactive Calculator Island (Above the Fold, Ad-Free) -->
+  <CalculatorApp client:load />
+
+  <!-- Below the Fold: Monetization & Static Zero-JS SEO Content -->
+  <div class="mx-auto max-w-6xl space-y-8 px-4 pb-16 pt-2 sm:px-6">
+    <!-- Ad Slot 1: Fixed-Height Container (CLS = 0) -->
+    <aside
+      aria-label="Advertisement Slot 1"
+      class="flex min-h-[100px] items-center justify-center rounded-xl border border-dashed border-slate-800 bg-slate-900/40 px-4 text-center sm:min-h-[90px]"
+    >
+      <div class="text-xs text-slate-500">
+        <span class="font-semibold uppercase tracking-wider text-slate-400">Ad Slot 1</span>
+        <span class="mx-2">·</span>
+        <span>Responsive Leaderboard (728×90 Desktop / 320×100 Mobile)</span>
+      </div>
+    </aside>
+
+    <!-- Digital Product CTA Banner -->
+    <section
+      aria-label="Engineering Python Toolkit"
+      class="flex flex-col justify-between gap-4 rounded-2xl border border-sky-500/30 bg-gradient-to-r from-slate-900 via-[#0f1c33] to-slate-900 p-5 sm:flex-row sm:items-center sm:p-6"
+    >
+      <div class="space-y-1.5">
+        <span class="inline-block rounded-full border border-sky-400/30 bg-sky-500/10 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-sky-300">
+          Offline Engineering Bundle
+        </span>
+        <h2 class="text-base font-semibold text-white sm:text-lg">
+          EM Wave &amp; Material Attenuation Python Toolkit (.py + Jupyter + CSV)
+        </h2>
+        <p class="max-w-2xl text-xs leading-relaxed text-slate-300 sm:text-sm">
+          Batch-convert spectrum tables with exact CODATA 2022 constants, plot Beer-Lambert
+          attenuation curves, and model RF/X-ray shielding thickness in Python.
+        </p>
+      </div>
+      <div class="shrink-0">
+        <a
+          href="#toolkit-download"
+          class="inline-flex min-h-[44px] items-center justify-center rounded-xl bg-sky-500 px-5 py-2.5 text-sm font-semibold text-slate-950 shadow-lg shadow-sky-500/20 transition hover:bg-sky-400"
+        >
+          Get Python Toolkit ($9)
+        </a>
+      </div>
+    </section>
+
+    <!-- SEO Section 1: Core Physics Equations & CODATA 2022 Constants -->
+    <section class="rounded-2xl border border-slate-800 bg-[#0f1626] p-5 sm:p-7">
+      <h2 class="text-lg font-semibold text-white sm:text-xl">
+        Core Physics Equations &amp; CODATA 2022 Constants
+      </h2>
+      <p class="mt-2 text-sm leading-relaxed text-slate-300">
+        All calculations in this tool run client-side with 30-digit decimal precision anchored to
+        the 2019 SI redefinition (CODATA 2022), where the speed of light, Planck constant, and
+        elementary charge are exact defined values.
+      </p>
+
+      <div class="mt-5 grid grid-cols-1 gap-4 md:grid-cols-3">
+        <div class="rounded-xl border border-slate-800 bg-slate-900/70 p-4">
+          <div class="text-xs font-medium uppercase tracking-wider text-slate-400">
+            Wave Speed Relation
+          </div>
+          <div class="font-mono-tabular mt-2 text-base font-semibold text-sky-300">
+            c = λ · f
+          </div>
+          <p class="mt-2 text-xs leading-relaxed text-slate-400">
+            In vacuum, wavelength λ (m) and frequency f (Hz) are inversely proportional via{' '}
+            <span class="font-mono-tabular text-slate-200">c = 299,792,458 m/s</span>.
+          </p>
+        </div>
+
+        <div class="rounded-xl border border-slate-800 bg-slate-900/70 p-4">
+          <div class="text-xs font-medium uppercase tracking-wider text-slate-400">
+            Planck–Einstein Photon Energy
+          </div>
+          <div class="font-mono-tabular mt-2 text-base font-semibold text-emerald-300">
+            E = h · f = hc / λ
+          </div>
+          <p class="mt-2 text-xs leading-relaxed text-slate-400">
+            Using <span class="font-mono-tabular text-slate-200">h = 6.62607015×10⁻³⁴ J·s</span>{' '}
+            and <span class="font-mono-tabular text-slate-200">1 eV = 1.602176634×10⁻¹⁹ J</span>,
+            <span class="font-mono-tabular text-slate-200">E(eV)·λ(nm) ≈ 1239.842</span>.
+          </p>
+        </div>
+
+        <div class="rounded-xl border border-slate-800 bg-slate-900/70 p-4">
+          <div class="text-xs font-medium uppercase tracking-wider text-slate-400">
+            Spectroscopic Wavenumber
+          </div>
+          <div class="font-mono-tabular mt-2 text-base font-semibold text-amber-300">
+            ν̃ = 1 / λ = f / c
+          </div>
+          <p class="mt-2 text-xs leading-relaxed text-slate-400">
+            Commonly expressed in inverse centimeters (<span class="font-mono-tabular text-slate-200">1 cm⁻¹ = 100 m⁻¹</span>),
+            directly proportional to photon energy in IR/Raman spectroscopy.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SEO Section 2: Electromagnetic Spectrum Reference Table -->
+    <section class="rounded-2xl border border-slate-800 bg-[#0f1626] p-5 sm:p-7">
+      <h2 class="text-lg font-semibold text-white sm:text-xl">
+        Electromagnetic Spectrum Reference Table (1 Hz – 10³⁰ Hz)
+      </h2>
+      <p class="mt-2 text-sm text-slate-300">
+        Classification boundaries used by the interactive spectrum bar and band detector, with
+        visible light strictly bounded between 380 nm and 750 nm.
+      </p>
+
+      <div class="mt-4 overflow-x-auto">
+        <table class="w-full min-w-[640px] border-collapse text-left text-xs sm:text-sm">
+          <thead>
+            <tr class="border-b border-slate-800 text-xs uppercase tracking-wider text-slate-400">
+              <th class="py-2.5 pr-4">EM Band</th>
+              <th class="py-2.5 pr-4">Frequency Range</th>
+              <th class="py-2.5 pr-4">Wavelength Range</th>
+              <th class="py-2.5">Typical Applications</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-800/70 text-slate-300">
+            {EM_BANDS.map((b) => (
+              <tr class="hover:bg-slate-900/40">
+                <td class="py-2.5 pr-4 font-medium text-white">
+                  <span class="inline-flex items-center gap-2">
+                    <span
+                      class="h-2.5 w-2.5 rounded-full"
+                      style={`background-color: ${b.accentColor};`}
+                    />
+                    {b.name}
+                  </span>
+                </td>
+                <td class="font-mono-tabular py-2.5 pr-4 text-slate-200">{b.freqRangeLabel}</td>
+                <td class="font-mono-tabular py-2.5 pr-4 text-slate-300">
+                  {b.wavelengthRangeLabel}
+                </td>
+                <td class="py-2.5 text-slate-400">{b.description}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- SEO Section 3: How EM Waves Interact with Everyday Materials -->
+    <section class="rounded-2xl border border-slate-800 bg-[#0f1626] p-5 sm:p-7">
+      <h2 class="text-lg font-semibold text-white sm:text-xl">
+        How Electromagnetic Waves Interact with Everyday Building Materials
+      </h2>
+      <div class="mt-4 grid grid-cols-1 gap-4 text-sm leading-relaxed text-slate-300 md:grid-cols-2">
+        <div class="rounded-xl border border-slate-800/80 bg-slate-900/50 p-4">
+          <h3 class="font-semibold text-white">Water (10 cm) &amp; Polar Dielectric Loss</h3>
+          <p class="mt-1.5 text-xs leading-relaxed text-slate-400">
+            Fresh water transmits low-frequency radio waves and visible light (thanks to a ~6.5 eV
+            bandgap), but absorbs microwaves (&gt;1 GHz), THz, and infrared radiation strongly via
+            dipolar relaxation, hydrogen-bond librations, and O–H stretching modes.
+          </p>
+        </div>
+        <div class="rounded-xl border border-slate-800/80 bg-slate-900/50 p-4">
+          <h3 class="font-semibold text-white">Wood, Concrete &amp; Stone (20 cm)</h3>
+          <p class="mt-1.5 text-xs leading-relaxed text-slate-400">
+            At 20 cm structural thickness, dry lumber and masonry allow sub-300 MHz RF through while
+            moisture attenuates GHz signals. Above mmWave/IR, optical scattering blocks light; at
+            high-energy gamma rays (&gt;600 keV–2 MeV), low-density wood becomes largely transparent
+            while concrete (~46 g/cm²) requires MeV energies for partial penetration.
+          </p>
+        </div>
+        <div class="rounded-xl border border-slate-800/80 bg-slate-900/50 p-4">
+          <h3 class="font-semibold text-white">Soda-Lime Glass (5 mm) &amp; Bandgap Windows</h3>
+          <p class="mt-1.5 text-xs leading-relaxed text-slate-400">
+            Uncoated soda-lime glass transmits RF, near-IR (&lt;2.7 µm), and visible light, while
+            Si–O lattice vibrations trap mid-IR heat and Fe³⁺/SiO₂ band-edge absorption blocks
+            UVB/UVC (&lt;310 nm). Hard X-rays (&gt;35 keV) pass easily through 5 mm glass.
+          </p>
+        </div>
+        <div class="rounded-xl border border-slate-800/80 bg-slate-900/50 p-4">
+          <h3 class="font-semibold text-white">Metal Sheet (5 mm Steel / Al) &amp; Plasma Cutoff</h3>
+          <p class="mt-1.5 text-xs leading-relaxed text-slate-400">
+            Below the ultraviolet plasma frequency, free conduction electrons reflect radio,
+            microwave, IR, and visible waves (except extreme ELF &lt;300 Hz where aluminum skin depth
+            exceeds 5 mm). Above the plasma edge, EUV and &lt;50 keV X-rays are absorbed, while
+            &gt;500 keV gamma rays traverse 5 mm sheet with high transmission.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Ad Slot 2: In-Article / Pre-FAQ Fixed-Height Container (CLS = 0) -->
+    <aside
+      aria-label="Advertisement Slot 2"
+      class="flex min-h-[250px] items-center justify-center rounded-xl border border-dashed border-slate-800 bg-slate-900/40 px-4 text-center"
+    >
+      <div class="text-xs text-slate-500">
+        <span class="font-semibold uppercase tracking-wider text-slate-400">Ad Slot 2</span>
+        <span class="mx-2">·</span>
+        <span>Responsive In-Content Display Ad (min-height: 250px)</span>
+      </div>
+    </aside>
+
+    <!-- SEO Section 4: FAQ Accordion (Zero-JS <details>/<summary>) -->
+    <section class="rounded-2xl border border-slate-800 bg-[#0f1626] p-5 sm:p-7">
+      <h2 class="text-lg font-semibold text-white sm:text-xl">Frequently Asked Questions</h2>
+      <div class="mt-4 divide-y divide-slate-800">
+        {faqs.map((item) => (
+          <details class="group py-3.5 first:pt-0 last:pb-0">
+            <summary class="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-medium text-white transition hover:text-sky-300 sm:text-base">
+              <span>{item.question}</span>
+              <span class="font-mono-tabular shrink-0 text-slate-400 transition-transform group-open:rotate-45">
+                +
+              </span>
+            </summary>
+            <p class="mt-2.5 text-xs leading-relaxed text-slate-300 sm:text-sm">{item.answer}</p>
+          </details>
+        ))}
+      </div>
+    </section>
+
+    <footer class="border-t border-slate-800/80 pt-6 text-center text-xs text-slate-500">
+      Electromagnetic Wave &amp; Photon Energy Calculator · 100% Client-Side Computation · CODATA
+      2022 Exact SI Constants
+    </footer>
+  </div>
+</BaseLayout>
