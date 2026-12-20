@@ -19,7 +19,7 @@ const emwaveThemeToolbar = {
 
 export default defineConfig({
   output: 'static',
-  site: 'https://emwavecalc.example.com',
+  site: 'https://emwavecalc.vercel.app',
   integrations: [react(), emwaveThemeToolbar],
   vite: {
     plugins: [tailwindcss()],
